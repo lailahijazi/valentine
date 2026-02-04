@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Will you be my valentine?</title>
+  <style>
+    :root {
+      --bg: #f8cfe0;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --pink: #ff3d7f;
+      --shadow: 0 18px 40px rgba(0,0,0,.15);
+      --radius: 18px;
+      --btn-radius: 999px;
+      --btn-pad: 14px 22px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, var(--bg), #fbe3ee);
+      font-family: var(--font);
+      color: var(--text);
+    }
+
+    .card {
+      width: min(520px, 92vw);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 28px 26px;
+      text-align: center;
+      position: relative;
+    }
+
+    .logo {
+  width: 96px;
+  max-width: 40vw;
+  margin: 0 auto 16px;
+  display: block;
+}
+
+
+
+    .emoji::before, .emoji::after{
+      content:"";
+      position:absolute;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background:#111;
+    }
+    .emoji::before { left: 26px; }
+    .emoji::after  { right: 26px; }
+    .beak{
+      width: 0; height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 12px solid #ff6b6b;
+      margin-top: 12px;
+    }
+    .heart{
+      position:absolute;
+      right: -2px;
+      top: -4px;
+      width: 22px;
+      height: 22px;
+      background: var(--pink);
+      transform: rotate(45deg);
+      border-radius: 4px;
+    }
+    .heart:before, .heart:after{
+      content:"";
+      position:absolute;
+      width: 22px;
+      height: 22px;
+      background: var(--pink);
+      border-radius: 50%;
+    }
+    .heart:before{ left:-11px; top:0; }
+    .heart:after{ top:-11px; left:0; }
+
+    h1 {
+      font-size: 28px;
+      margin: 10px 0 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .btns {
+      margin-top: 6px;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      align-items: center;
+      position: relative;
+      height: 130px; /* ger plats att flytta No-knappen inom */
+    }
+
+    button {
+      border: 0;
+      padding: var(--btn-pad);
+      border-radius: var(--btn-radius);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform .08s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(0.98); }
+
+    #yesBtn {
+      background: var(--pink);
+      color: white;
+      box-shadow: 0 10px 22px rgba(255,61,127,.35);
+    }
+
+    /* No-knappen flyttas absolut inom .btns */
+    #noBtn {
+      background: #f2f2f2;
+      color: #222;
+      left: 50%;
+      top: 50%;
+      transform: translate(60px, -50%);
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .result {
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 22px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <img 
+  src="Vardforbundet_logotyp_RGB_sekundar.png" 
+  alt="Logga"
+  class="logo"
+/>
+
+
+    <h1><span id="name">Älskling</span> många ska bli medlemmar i februari?</h1>
+
+    <div class="btns" id="arena">
+      <button id="yesBtn">2000+</button>
+      <button id="noBtn" aria-label="No">så många som möjligt?</button>
+    </div>
+
+    <div class="hint">Välj rätt nu...😈</div>
+    <div class="result" id="result"></div>
+  </main>
+
+  <script>
+    // ✅ Ändra namnet här:
+    const hisName = "Hur"; // t.ex. "Adam"
+    document.getElementById("name").textContent = hisName;
+
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const result = document.getElementById("result");
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    let noIsFree = false;
+
+function moveNoButton() {
+  const arenaRect = arena.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+
+  if (!noIsFree) {
+    // lås loss knappen från layouten
+    noBtn.style.position = "absolute";
+    noBtn.style.left = `${btnRect.left - arenaRect.left}px`;
+    noBtn.style.top = `${btnRect.top - arenaRect.top}px`;
+    noIsFree = true;
+  }
+
+  const padding = 6;
+  const maxX = arenaRect.width - btnRect.width - padding;
+  const maxY = arenaRect.height - btnRect.height - padding;
+
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+
+  noBtn.style.left = `${x}px`;
+  noBtn.style.top = `${y}px`;
+}
+
+    // Desktop: flytta när musen närmar sig
+    noBtn.addEventListener("mouseenter", moveNoButton);
+
+    // Mobil: flytta när man försöker nudda
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault(); // hindrar "tryck" från att registreras
+      moveNoButton();
+    }, { passive: false });
+
+    // Extra elakt: flytta även när man rör sig i arenan nära knappen
+    arena.addEventListener("mousemove", (e) => {
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const mx = e.clientX, my = e.clientY;
+
+      const bx = b.left + b.width/2;
+      const by = b.top + b.height/2;
+
+      const dist = Math.hypot(mx - bx, my - by);
+      if (dist < 90) moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      result.textContent = "YESSS! Så ska det låta!";
+      // valfritt: disable knapparna
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      noBtn.style.display = "none";
+    });
+
+    // startposition lite random så den inte är förutsägbar
+    moveNoButton();
+  </script>
+</body>
+</html>
